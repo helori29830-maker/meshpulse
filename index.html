@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeshPulse — Parse, validate & optimize 3D meshes</title>
+  <meta name="description" content="MeshPulse is a fast, lightweight Python CLI & library to parse, validate, and optimize 3D mesh files and CAD exports." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            pulse: { 400: '#5eead4', 500: '#14b8a6', 600: '#0d9488' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background: #0a0d12; }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(94,234,212,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94,234,212,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .glow { box-shadow: 0 0 80px -20px rgba(20,184,166,0.45); }
+    .caret::after { content: '▋'; animation: blink 1s steps(1) infinite; color: #5eead4; }
+    @keyframes blink { 50% { opacity: 0; } }
+  </style>
+</head>
+<body class="font-sans text-slate-300 antialiased">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-50 border-b border-white/5 bg-[#0a0d12]/80 backdrop-blur">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#" class="flex items-center gap-2 font-semibold text-white">
+        <svg class="h-7 w-7 text-pulse-400" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 3 28 10v12L16 29 4 22V10z" />
+          <path d="M4 10l12 7 12-7M16 17v12" opacity=".5" />
+          <path d="M8 18h3l2-4 3 7 2-5h6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        MeshPulse
+      </a>
+      <div class="flex items-center gap-2 sm:gap-4">
+        <a href="#features" class="hidden text-sm hover:text-white md:inline">Features</a>
+        <a href="#quickstart" class="hidden text-sm hover:text-white md:inline">Quick Start</a>
+        <a href="#roadmap" class="hidden text-sm hover:text-white md:inline">Roadmap</a>
+        <a href="https://github.com/helori29830-maker/meshpulse" class="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm hover:border-white/25 hover:text-white">
+          <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span class="hidden sm:inline">GitHub</span>
+        </a>
+        <a href="#install" class="rounded-lg bg-pulse-500 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-pulse-400">Install via PyPI</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="grid-bg relative overflow-hidden">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-pulse-500/30 bg-pulse-500/10 px-3 py-1 text-xs font-medium text-pulse-400">
+          <span class="h-1.5 w-1.5 rounded-full bg-pulse-400"></span> Open source · MIT · Python 3.9+
+        </span>
+        <h1 class="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+          Clean, fast meshes.<br /><span class="bg-gradient-to-r from-pulse-400 to-sky-400 bg-clip-text text-transparent">From any CAD export.</span>
+        </h1>
+        <p class="mt-6 max-w-xl text-lg text-slate-400">
+          MeshPulse is a lightweight Python CLI &amp; library to parse, validate and optimize 3D mesh files — STL, OBJ, PLY, glTF and STEP-derived meshes — in one command.
+        </p>
+        <div id="install" class="mt-8 flex max-w-md items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 font-mono text-sm">
+          <span><span class="text-pulse-400">$</span> <span class="text-white">pip install meshpulse</span></span>
+          <button id="copyBtn" class="rounded-md border border-white/10 px-2 py-1 text-xs text-slate-400 hover:text-white">Copy</button>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#quickstart" class="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-200">Get started</a>
+          <a href="https://github.com/helori29830-maker/meshpulse" class="rounded-lg border border-white/15 px-5 py-2.5 text-sm font-semibold text-white hover:border-white/30">View on GitHub</a>
+        </div>
+      </div>
+
+      <!-- Terminal preview -->
+      <div class="glow overflow-hidden rounded-2xl border border-white/10 bg-[#0f141b]">
+        <div class="flex items-center gap-2 border-b border-white/5 px-4 py-3">
+          <span class="h-3 w-3 rounded-full bg-red-500/80"></span>
+          <span class="h-3 w-3 rounded-full bg-yellow-500/80"></span>
+          <span class="h-3 w-3 rounded-full bg-green-500/80"></span>
+          <span class="ml-3 text-xs text-slate-500">~/parts</span>
+        </div>
+        <pre class="overflow-x-auto p-5 font-mono text-[13px] leading-relaxed"><code><span class="text-pulse-400">$</span> <span class="text-white">meshpulse check bracket.stl</span>
+<span class="text-slate-500">Parsing bracket.stl … 248,312 triangles</span>
+<span class="text-yellow-400">⚠</span> 37 non-manifold edges
+<span class="text-yellow-400">⚠</span> 1,204 duplicate vertices
+<span class="text-yellow-400">⚠</span> 2 holes (open boundaries)
+<span class="text-green-400">✓</span> Normals consistent
+
+<span class="text-pulse-400">$</span> <span class="text-white">meshpulse optimize bracket.stl --repair --target 0.25</span>
+<span class="text-green-400">✓</span> Repaired 37 edges, merged 1,204 vertices
+<span class="text-green-400">✓</span> Filled 2 holes
+<span class="text-green-400">✓</span> Decimated 248,312 → 62,078 tris  <span class="text-slate-500">(max dev. 0.02 mm)</span>
+<span class="text-green-400">✓</span> Saved bracket.opt.stl  <span class="text-slate-500">12.1 MB → 3.0 MB</span>
+
+<span class="text-pulse-400">$</span> <span class="caret"></span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats bar -->
+  <section class="border-y border-white/5 bg-white/[0.02]">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 text-center sm:px-6 md:grid-cols-5">
+      <div><div class="text-2xl font-bold text-white">v0.1</div><div class="mt-1 text-xs uppercase tracking-wider text-slate-500">Alpha</div></div>
+      <div><div class="text-2xl font-bold text-white">Python 3.9+</div><div class="mt-1 text-xs uppercase tracking-wider text-slate-500">Supported</div></div>
+      <div><div class="text-2xl font-bold text-white">5</div><div class="mt-1 text-xs uppercase tracking-wider text-slate-500">Mesh formats</div></div>
+      <div><div class="text-2xl font-bold text-white">CLI + API</div><div class="mt-1 text-xs uppercase tracking-wider text-slate-500">Two interfaces</div></div>
+      <div class="col-span-2 md:col-span-1"><div class="text-2xl font-bold text-white">MIT</div><div class="mt-1 text-xs uppercase tracking-wider text-slate-500">License</div></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <div class="max-w-2xl">
+      <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">Everything between “export” and “usable”.</h2>
+      <p class="mt-4 text-slate-400">CAD exports are rarely print-ready or render-ready. MeshPulse catches the problems and fixes them, without leaving your terminal or your script.</p>
+    </div>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition hover:border-pulse-500/40">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-pulse-500/15 text-pulse-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 3.5 4 9l11 11 5.5-5.5M14 4l6 6M3 21l4-4"/></svg>
+        </div>
+        <h3 class="mt-4 text-lg font-semibold text-white">Automated Geometry Cleanup</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">Merges duplicate vertices, fixes non-manifold edges, fills holes, removes degenerate faces and re-orients normals — one flag, deterministic results.</p>
+      </article>
+      <article class="rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition hover:border-pulse-500/40">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-pulse-500/15 text-pulse-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M7 12h10M10 17h4"/></svg>
+        </div>
+        <h3 class="mt-4 text-lg font-semibold text-white">Lossless &amp; Decimated Optimization</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">Shrink files losslessly with binary encoding and vertex welding, or decimate to a target ratio while bounding the maximum geometric deviation.</p>
+      </article>
+      <article class="rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition hover:border-pulse-500/40">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-pulse-500/15 text-pulse-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+        </div>
+        <h3 class="mt-4 text-lg font-semibold text-white">CAD-to-Mesh Validation</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">Checks watertightness, volume, bounding box and wall-thickness hints, with a JSON report you can drop straight into CI pipelines.</p>
+      </article>
+      <article class="rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition hover:border-pulse-500/40">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-pulse-500/15 text-pulse-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
+        </div>
+        <h3 class="mt-4 text-lg font-semibold text-white">Blender &amp; FreeCAD Integration</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">Use the same pipeline from Blender's Python console or a FreeCAD macro — validate and clean meshes without round-tripping files.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart" class="border-t border-white/5 bg-white/[0.015]">
+    <div class="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-5">
+      <div class="lg:col-span-2">
+        <h2 class="text-3xl font-bold tracking-tight text-white">Quick Start</h2>
+        <p class="mt-4 text-slate-400">Load a mesh, validate it, repair it and export an optimized copy — in a handful of lines.</p>
+        <ul class="mt-6 space-y-3 text-sm">
+          <li class="flex gap-2"><span class="text-pulse-400">→</span> Formats: STL, OBJ, PLY, glTF/GLB, 3MF</li>
+          <li class="flex gap-2"><span class="text-pulse-400">→</span> Pure-Python core, NumPy-accelerated</li>
+          <li class="flex gap-2"><span class="text-pulse-400">→</span> Typed API, JSON reports</li>
+        </ul>
+      </div>
+      <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#0f141b] lg:col-span-3">
+        <div class="border-b border-white/5 px-4 py-2.5 font-mono text-xs text-slate-500">quickstart.py</div>
+        <pre class="overflow-x-auto p-5 font-mono text-[13px] leading-relaxed"><code><span class="text-pink-400">import</span> meshpulse <span class="text-pink-400">as</span> mp
+
+<span class="text-slate-500"># Load any supported mesh</span>
+mesh = mp.load(<span class="text-amber-300">"bracket.stl"</span>)
+
+<span class="text-slate-500"># Validate and inspect issues</span>
+report = mp.validate(mesh)
+<span class="text-sky-400">print</span>(report.summary())
+<span class="text-pink-400">if not</span> report.is_watertight:
+    mesh = mp.repair(mesh, fill_holes=<span class="text-pulse-400">True</span>)
+
+<span class="text-slate-500"># Decimate to 25% with a 0.05 mm deviation cap</span>
+mesh = mp.optimize(mesh, target=<span class="text-pulse-400">0.25</span>, max_deviation=<span class="text-pulse-400">0.05</span>)
+
+mp.save(mesh, <span class="text-amber-300">"bracket.opt.stl"</span>, binary=<span class="text-pulse-400">True</span>)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section id="roadmap" class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <h2 class="text-3xl font-bold tracking-tight text-white">Road to v2.0</h2>
+    <p class="mt-4 max-w-2xl text-slate-400">What we're building next. Ideas and PRs welcome on GitHub.</p>
+    <ol class="mt-10 grid gap-6 md:grid-cols-3">
+      <li class="rounded-2xl border border-white/10 p-6">
+        <span class="rounded-full bg-green-500/15 px-2.5 py-0.5 text-xs font-medium text-green-400">In progress</span>
+        <h3 class="mt-4 font-semibold text-white">Native STEP / IGES import</h3>
+        <p class="mt-2 text-sm text-slate-400">Tessellate B-rep CAD files directly with configurable chord tolerance.</p>
+      </li>
+      <li class="rounded-2xl border border-white/10 p-6">
+        <span class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-400">Planned</span>
+        <h3 class="mt-4 font-semibold text-white">Parallel batch processing</h3>
+        <p class="mt-2 text-sm text-slate-400">Process whole folders across CPU cores with a single command and a merged report.</p>
+      </li>
+      <li class="rounded-2xl border border-white/10 p-6">
+        <span class="rounded-full bg-slate-500/20 px-2.5 py-0.5 text-xs font-medium text-slate-400">Exploring</span>
+        <h3 class="mt-4 font-semibold text-white">Rust core &amp; WASM viewer</h3>
+        <p class="mt-2 text-sm text-slate-400">Faster hot paths and an in-browser preview of validation results.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:px-6">
+      <p>Maintained by 2 volunteer developers under the MIT License.</p>
+      <a href="https://github.com/helori29830-maker/meshpulse" class="hover:text-white">github.com/helori29830-maker/meshpulse</a>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('copyBtn');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('pip install meshpulse');
+        btn.textContent = 'Copied!';
+      } catch (e) {
+        btn.textContent = 'Copy failed';
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+    });
+  </script>
+</body>
+</html>
